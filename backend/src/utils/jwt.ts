@@ -25,7 +25,7 @@ const verify = (token: string, secret: string): CustomJwtPayload => {
   if (
     typeof decoded === 'string' ||
     typeof decoded.userId !== 'string' ||
-    (decoded.role !== 'user' && decoded.role !== 'admin')
+    decoded.role !== 'student'
   ) {
     throw new Error('Invalid token payload');
   }
