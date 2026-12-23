@@ -1,0 +1,14 @@
+import mongoose from 'mongoose';
+import config from './config.js';
+
+const connectDB = async (): Promise<void> => {
+  try {
+    await mongoose.connect(config.databaseUrl);
+    console.log('MongoDB connected');
+  } catch (error) {
+    console.error('MongoDB connection failed:', error);
+    throw error;
+  }
+};
+
+export default connectDB;
