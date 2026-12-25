@@ -12,7 +12,7 @@
   --popover: #ffffff;
   --popover-foreground: #1b1b22;
   --primary: #3730a3;
-  --primary-foreground: #ffffff;
+  --primary-foreground: oklch(100% 0.00011 271.152);
   --primary-container: #e2dfff;
   --primary-container-foreground: #1f108e;
   --secondary: #006a61;
