@@ -26,7 +26,7 @@ const steps = [
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="border-b border-border bg-background py-12 md:py-16">
+    <section className="border-b border-border bg-background py-12 md:py-18">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 md:px-6">
         <div className="flex max-w-prose flex-col gap-2">
           <h2 className="text-headline-lg-mobile text-balance text-foreground md:text-headline-lg">

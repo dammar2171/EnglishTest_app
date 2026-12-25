@@ -14,7 +14,7 @@ interface Tokens {
   refreshToken: string;
 }
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+const baseURL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 // a 401 from these must not trigger a token refresh
 const NO_REFRESH = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
 

@@ -16,11 +16,11 @@ export function CtaSection() {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-4">
-            <Button className="h-11 gap-2 px-6 text-label-lg">
+            <Button className="h-11 gap-2 px-6 text-label-lg text-primary-foreground">
               Create free account
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
-            <Button disabled className="h-11 px-6 text-label-lg opacity-70">
+            <Button disabled className="h-11 px-6 text-label-lg opacity-70 text-white">
               IELTS — Coming soon
             </Button>
           </div>

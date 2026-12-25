@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/constants/route";
 
 const highlights = [
   "All 20 PTE task types",
@@ -11,7 +12,7 @@ const highlights = [
 
 export function HeroSection() {
   return (
-    <section className="border-b border-border bg-background py-12 md:py-16">
+    <section className="border-b border-border bg-background py-12 md:py-18">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 md:px-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <figure className="overflow-hidden rounded-xl border border-border bg-surface-low shadow-sm">
@@ -77,13 +78,13 @@ export function HeroSection() {
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <Button
               nativeButton={false}
-              render={<Link href="#exams" />}
-              className="h-11 gap-2 px-6 text-label-lg"
+              render={<Link href={ROUTES.PREPARATION} />}
+              className="h-11 gap-2 px-6 text-label-lg text-primary-foreground"
             >
               Start PTE Practice
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
-            <Button disabled className="h-11 px-6 text-label-lg opacity-70">
+            <Button disabled className="h-11 px-6 text-label-lg opacity-70 text-white">
               IELTS — Coming soon
             </Button>
           </div>
