@@ -7,6 +7,8 @@ import errorHandler from './middleware/errorHandler.js';
 // import routes
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
+import questionsRoutes from './routes/question.routes.js';
+import attemptsRoutes from './routes/attempt.routes.js';
 
 const app = express();
 
@@ -24,7 +26,8 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users',userRoutes);
-
+app.use('/api/v1/questions',questionsRoutes);
+app.use('/api/v1/attempts',attemptsRoutes);
 app.use(errorHandler);
 
 export default app;
