@@ -51,7 +51,7 @@ export interface AttemptFeedback {
 
 export interface Attempt {
   _id: string;
-  questionId: { _id: string; title: string } | string | null;
+  questionId: { _id: string; title: string; prompt?: string; content?: Question["content"]; options?: QuestionOption[] } | string | null;
   skill: Skill;
   type: QuestionType;
   status: "pending" | "scored" | "failed";
@@ -64,6 +64,7 @@ export interface Attempt {
     order?: string[];
     text?: string;
   };
+  timeSpentSec?: number;
   createdAt: string;
 }
 

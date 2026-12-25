@@ -1,11 +1,27 @@
 import type { Attempt } from "@/types/progress";
 import { api, type ApiResponse } from "./api";
 
+export interface AttemptHistoryPage {
+  attempts: Attempt[];
+  page: number;
+  totalPages: number;
+  total: number;
+}
+
 export const getRecentAttempts = async (limit = 5) => {
   const { data } = await api.get<ApiResponse<{ attempts: Attempt[] }>>("/attempts", {
     params: { limit },
   });
   return data.data.attempts;
+};
+
+export const getAttemptHistory = async (params: {
+  skill?: string;
+  page?: number;
+  limit?: number;
+}) => {
+  const { data } = await api.get<ApiResponse<AttemptHistoryPage>>("/attempts", { params });
+  return data.data;
 };
 
 export type SubmitAnswerPayload = {
