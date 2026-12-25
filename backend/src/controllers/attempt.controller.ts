@@ -1,10 +1,10 @@
-import { unlink } from "node:fs/promises";
 import { Request, Response } from "express";
 import { z } from "zod";
 import attemptService from "../services/attempt.service";
 import { ApiError } from "../utils/ApiError";
 import { asyncHandler } from "../utils/asynHandler";
 import { sendResponse } from "../utils/sendResponse";
+import type { UploadedAudio } from "../utils/upload";
 import {
   attemptParamsSchema,
   attemptQuerySchema,
@@ -29,18 +29,14 @@ const submitAnswer = asyncHandler(async (req: Request, res: Response) => {
 });
 
 const submitAudio = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.file) {
+  const audio = res.locals.audio as UploadedAudio | undefined;
+  if (!audio) {
     throw new ApiError(400, "Audio file is required");
   }
 
-  try {
-    const body = validate(submitAudioSchema, req.body);
-    const data = await attemptService.submitAudio(req.user!.userId, body, req.file.path);
-    sendResponse(res, 201, "Recording submitted successfully", data);
-  } catch (error) {
-    await unlink(req.file.path).catch(() => {}); // don't keep unused files
-    throw error;
-  }
+  const body = validate(submitAudioSchema, req.body);
+  const data = await attemptService.submitAudio(req.user!.userId, body, audio.url);
+  sendResponse(res, 201, "Recording submitted successfully", data);
 });
 
 const getHistory = asyncHandler(async (req: Request, res: Response) => {

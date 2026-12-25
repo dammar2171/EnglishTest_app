@@ -1,12 +1,16 @@
 import { AttemptModel } from "../models/attempt.model";
 import { QuestionModel } from "../models/question.model";
 import { ApiError } from "../utils/ApiError";
+import { evaluateEssay } from "./ai.service";
+
 import type {
   AttemptQuery,
   SubmitAttemptData,
   SubmitAudioData,
 } from "../validations/attempt.validator";
 import { scoreAnswer } from "./scoring.service";
+
+const DAILY_ESSAY_LIMIT = 10;
 
 const findQuestion = async (id: string) => {
   const question = await QuestionModel.findById(id).select("+answerKey");
@@ -18,17 +22,46 @@ const findQuestion = async (id: string) => {
   return question;
 };
 
+// protects your free Gemini quota
+const checkEssayLimit = async (userId: string) => {
+  const used = await AttemptModel.countDocuments({
+    userId,
+    type: "ESSAY",
+    createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+  });
+
+  if (used >= DAILY_ESSAY_LIMIT) {
+    throw new ApiError(429, "Daily essay limit reached. Try again later.");
+  }
+};
+
 const submitAnswer = async (userId: string, data: SubmitAttemptData) => {
   const question = await findQuestion(data.questionId);
   const result = scoreAnswer(question, data.answer);
+  const isEssay = question.type === "ESSAY";
 
-  return AttemptModel.create({
+  if (isEssay) await checkEssayLimit(userId);
+
+  // save first, so the answer is never lost
+  const attempt = await AttemptModel.create({
     ...data,
     ...result,
     userId,
     skill: question.skill,
     type: question.type,
   });
+
+  if (!isEssay) return attempt;
+
+  try {
+    const evaluation = await evaluateEssay(question.prompt, data.answer.text!);
+    attempt.set({ ...evaluation, status: "scored" });
+  } catch (error) {
+    console.error("Essay evaluation failed:", error);
+    attempt.set({ status: "failed" });
+  }
+
+  return attempt.save();
 };
 
 const submitAudio = async (userId: string, data: SubmitAudioData, audioUrl: string) => {

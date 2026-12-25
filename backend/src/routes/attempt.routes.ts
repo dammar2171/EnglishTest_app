@@ -5,9 +5,8 @@ import { uploadAudio } from "../utils/upload";
 
 const router = Router();
 
-
-router.post("/", protect,attemptController.submitAnswer);
-router.post("/audio",uploadAudio, protect,uploadAudio, attemptController.submitAudio);
+router.post("/", protect, attemptController.submitAnswer);
+router.post("/audio", protect, ...uploadAudio, attemptController.submitAudio);
 router.get("/", protect, attemptController.getHistory);
 router.get("/:id", protect, attemptController.getAttemptById);
 

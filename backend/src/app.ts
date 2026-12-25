@@ -9,6 +9,7 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import questionsRoutes from './routes/question.routes.js';
 import attemptsRoutes from './routes/attempt.routes.js';
+import progressRoutes from './routes/progress.routes.js';
 
 const app = express();
 
@@ -28,6 +29,8 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users',userRoutes);
 app.use('/api/v1/questions',questionsRoutes);
 app.use('/api/v1/attempts',attemptsRoutes);
+app.use('/api/v1/progress',progressRoutes);
+
 app.use(errorHandler);
 
 export default app;

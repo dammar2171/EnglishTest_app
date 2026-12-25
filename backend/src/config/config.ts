@@ -14,6 +14,8 @@ interface Configuration {
   cloud_name: string;
   api_key: string;
   api_secret: string;
+  gemini_api_key: string,
+  gemini_model: string,
 }
 const required = (name: string): string => {
   const value = process.env[name];
@@ -37,6 +39,8 @@ const config: Configuration = {
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME || "",
   api_key: process.env.CLOUDINARY_API_KEY || "",
   api_secret: process.env.CLOUDINARY_API_SECRET || "",
+  gemini_api_key: process.env.GEMINI_API_KEY || "gemini-3.5-flash",
+  gemini_model: process.env.GEMINI_MODEL || "",
 };
 
 export default config;
