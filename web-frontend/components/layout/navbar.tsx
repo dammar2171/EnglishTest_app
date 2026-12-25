@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Compass, Menu, X } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Compass, Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/route";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { NavbarAuthActions } from "./NavbarAuthActions";
 
 const navItems = [
   { label: "Home", href: ROUTES.HOME },
@@ -83,22 +85,8 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href={ROUTES.LOGIN}
-            className={cn(buttonVariants({ variant: "ghost" }), "h-10 px-4 text-label-lg")}
-          >
-            Login
-          </Link>
-          <Link
-            href={ROUTES.REGISTER}
-            className={cn(buttonVariants(), "group h-10 gap-1.5 px-5 text-label-lg text-primary-foreground")}
-          >
-            Register
-            <ArrowRight
-              className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+          <ThemeToggle />
+          <NavbarAuthActions />
         </div>
 
         <Button
@@ -138,16 +126,12 @@ export function Navbar() {
                 </Link>
               );
             })}
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border pt-3">
-              <Link
-                href={ROUTES.LOGIN}
-                className={cn(buttonVariants({ variant: "outline" }), "h-10 text-label-lg")}
-              >
-                Login
-              </Link>
-              <Link href={ROUTES.REGISTER} className={cn(buttonVariants(), "h-10 text-label-lg text-primary-foreground")}>
-                Register
-              </Link>
+            <div className="mt-2 space-y-2 border-t border-border pt-3">
+              <div className="flex items-center justify-between">
+                <span className="text-label-lg text-muted-foreground">Appearance</span>
+                <ThemeToggle />
+              </div>
+              <NavbarAuthActions layout="mobile" onNavigate={() => setOpen(false)} />
             </div>
           </nav>
         </div>

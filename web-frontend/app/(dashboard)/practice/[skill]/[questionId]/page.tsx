@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { QuestionPractice } from "@/features/practice/components/QuestionPractice";
 import { SKILLS, type Skill } from "@/types/progress";
 
+export const instant = false;
+
 export default async function PracticeQuestionPage({
   params,
 }: {

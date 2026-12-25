@@ -3,6 +3,7 @@ import {
   ChartNoAxesColumnIncreasing,
   Layers3,
   Sparkles,
+  Compass
 } from "lucide-react";
 import { ROUTES } from "@/constants/route";
 
@@ -38,7 +39,10 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       >
         <Link href={ROUTES.HOME} className="relative z-10 flex w-fit items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground text-primary">
-            <Layers3 size={19} />
+            <Compass
+              className="size-5 transition-transform duration-300 motion-safe:group-hover:rotate-45"
+              aria-hidden="true"
+            />
           </span>
           <span className="text-lg font-bold tracking-tight">PrepPath</span>
         </Link>

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { SidebarContent } from "@/components/layout/SidebarContent";
 import { Topbar } from "@/components/layout/Topbar";
+import { PageLoader } from "@/components/shared/PageLoader";
+import { ROUTES } from "@/constants/route";
 import { useAuthStore } from "@/store/auth.store";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -12,10 +14,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isLoggedIn = useAuthStore((state) => !!state.refreshToken);
 
   useEffect(() => {
-    if (hasHydrated && !isLoggedIn) router.replace("/login");
+    if (hasHydrated && !isLoggedIn) router.replace(ROUTES.LOGIN);
   }, [hasHydrated, isLoggedIn, router]);
 
-  if (!hasHydrated || !isLoggedIn) return <p className="p-6">Loading...</p>;
+  if (!hasHydrated || !isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-surface-low">
+        <PageLoader
+          variant="page"
+          title="Checking your session"
+          description="Taking you to your workspace."
+          className="min-h-screen"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-surface-low lg:grid lg:grid-cols-[260px_1fr]">

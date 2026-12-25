@@ -136,7 +136,7 @@ export function ExamTracksSection() {
               <footer className="border-t border-border pt-4">
                 <Button
                   disabled
-                  className="h-11 w-full gap-2 text-label-lg opacity-70 text-white"
+                  className="h-11 w-full gap-2 text-label-lg opacity-70 text-primary-foreground"
                 >
                   <Lock className="size-4" aria-hidden="true" />
                   IELTS — Coming soon

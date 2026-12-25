@@ -4,6 +4,8 @@ import { Panel } from "@/components/shared/Panel";
 import { ROUTES } from "@/constants/route";
 import { SKILL_LABELS, type Skill } from "@/types/progress";
 
+export const instant = false;
+
 const skills: { skill: Skill; description: string; icon: typeof BookOpen; types: string[] }[] = [
   {
     skill: "reading",

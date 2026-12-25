@@ -20,7 +20,7 @@ export function CtaSection() {
               Create free account
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
-            <Button disabled className="h-11 px-6 text-label-lg opacity-70 text-white">
+            <Button disabled className="h-11 px-6 text-label-lg opacity-70 text-primary-foreground">
               IELTS — Coming soon
             </Button>
           </div>
