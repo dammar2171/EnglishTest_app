@@ -15,6 +15,8 @@ const feedbackSchema = new Schema(
     summary: String,
     grammar: { type: [String], default: undefined },
     vocabulary: { type: [String], default: undefined },
+    transcript: String,
+    tips: { type: [String], default: undefined },
   },
   { _id: false },
 );

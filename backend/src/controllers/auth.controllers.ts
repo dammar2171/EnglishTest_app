@@ -13,4 +13,14 @@ const loginUser = asyncHandler(async (req: Request, res: Response) => {
   sendResponse(res, 200, 'Logged in successfully', data);
 });
 
-export default { registerUser, loginUser };
+const refreshToken = asyncHandler(async (req: Request, res: Response) => {
+  const data = await authServices.refreshToken(req.body.refreshToken);
+  sendResponse(res, 200, 'Tokens refreshed successfully', data);
+});
+
+const logout = asyncHandler(async (req: Request, res: Response) => {
+  await authServices.logout(req.body.refreshToken);
+  sendResponse(res, 200, 'Logged out successfully');
+});
+
+export default { registerUser, loginUser, refreshToken, logout };
