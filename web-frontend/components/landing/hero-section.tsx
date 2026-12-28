@@ -11,9 +11,9 @@ const highlights = [
 
 export function HeroSection() {
   return (
-    <section className="relative isolate border-b border-border bg-[url('/hero.jpg')] bg-cover bg-center py-16 sm:py-24 md:py-40">
+    <section className="relative isolate border-b border-border bg-[url('/hero.jpg')] bg-cover bg-top pb-16 sm:pb-24 md:pb-40">
       <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
-      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 md:px-6 lg:grid-cols-12">
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pt-32 md:px-6 md:pt-40 lg:grid-cols-12">
         <div className="flex flex-col items-start gap-6 md:items-center md:text-center lg:col-span-12">
           <h1 className="max-w-[18rem] text-display-lg-mobile text-balance text-white sm:max-w-none md:text-display-lg">
             Focused English test prep built for target scores
