@@ -26,7 +26,7 @@ const socialLinks = [
 ];
 
 const linkStyle =
-  "text-body-sm text-muted-foreground transition-colors hover:text-primary";
+  "relative w-fit text-body-sm text-muted-foreground transition-colors duration-300 hover:text-primary after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100";
 
 export function Footer() {
   return (

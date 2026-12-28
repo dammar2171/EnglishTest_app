@@ -40,3 +40,41 @@ export const evaluateEssay = async (topic: string, essay: string) => {
     feedback: { summary, grammar, vocabulary },
   };
 };
+
+const readAloudSchema = z.object({
+  transcript: z.string().describe("Word-for-word transcript of what the speaker said. Do not correct mistakes. Empty string if silent."),
+  pronunciation: z.number().int().min(0).max(5).describe("Pronunciation clarity score from 0 to 5"),
+  fluency: z.number().int().min(0).max(5).describe("Fluency and pace score from 0 to 5"),
+  tips: z.array(z.string()).max(5).describe("Short feedback tips for the speaker"),
+});
+
+const READ_ALOUD_INSTRUCTION = `You are a PTE Academic speaking evaluator.
+Transcribe the recording word for word exactly as spoken. Do not correct mistakes and do not guess missing words.
+If the audio is silent, unclear, or not speech, return an empty transcript and scores of 0.
+Score pronunciation (0-5) and fluency (0-5) based only on the recording.
+Give short, practical tips in simple English.`;
+
+export type ReadAloudEvaluation = z.infer<typeof readAloudSchema>;
+
+export const evaluateReadAloud = async (audioBase64: string, mimeType: string): Promise<ReadAloudEvaluation> => {
+  const response = await gemini.models.generateContent({
+    model: config.gemini_model,
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { inlineData: { data: audioBase64, mimeType } },
+          { text: "Transcribe this recording word for word and score pronunciation and fluency." },
+        ],
+      },
+    ],
+    config: {
+      systemInstruction: READ_ALOUD_INSTRUCTION,
+      responseMimeType: "application/json",
+      responseJsonSchema: z.toJSONSchema(readAloudSchema),
+      abortSignal: AbortSignal.timeout(30_000),
+    },
+  });
+
+  return readAloudSchema.parse(JSON.parse(response.text ?? ""));
+};

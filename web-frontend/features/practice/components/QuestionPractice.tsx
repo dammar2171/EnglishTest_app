@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronUp, Mic, RotateCcw, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ChevronDown, ChevronUp, Clock, Mic, RotateCcw, Square } from "lucide-react";
 import { Panel } from "@/components/shared/Panel";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/route";
+import { formatCountdown, isTimeRunningLow, QUESTION_TIME_LIMITS_SEC } from "@/lib/pte";
 import { getErrorMessage } from "@/services/api";
 import { submitAnswer, submitAudio } from "@/services/attempt.service";
 import { getQuestionById } from "@/services/question.service";
@@ -206,33 +207,61 @@ function DictationAnswer({
 }
 
 function EssayAnswer({
+  text,
+  onTextChange,
   disabled,
+  timeLeftSec,
+  timeLimitSec,
   onSubmit,
 }: {
+  text: string;
+  onTextChange: (text: string) => void;
   disabled: boolean;
+  timeLeftSec: number | null;
+  timeLimitSec: number | null;
   onSubmit: (answer: { text: string }) => void;
 }) {
-  const [text, setText] = useState("");
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const expired = timeLeftSec === 0;
+  const low = timeLeftSec !== null && timeLimitSec !== null && isTimeRunningLow(timeLeftSec, timeLimitSec);
   return (
     <div className="space-y-4">
       <div>
-        <div className="mb-1.5 flex items-center justify-between gap-3">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3">
           <label htmlFor="essay" className="block text-label-lg font-medium text-foreground">
             Your essay
           </label>
-          <span className="text-label-sm text-muted-foreground">{words} words</span>
+          <div className="flex items-center gap-3">
+            {timeLeftSec !== null && (
+              <span
+                className={`inline-flex items-center gap-1.5 text-base font-semibold tabular-nums ${
+                  low ? "text-destructive" : "text-emerald-600"
+                }`}
+              >
+                <Clock size={16} />
+                {formatCountdown(timeLeftSec)} left
+              </span>
+            )}
+            <span className="text-label-sm text-muted-foreground">{words} words</span>
+          </div>
         </div>
         <textarea
           id="essay"
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={disabled}
+          onChange={(e) => onTextChange(e.target.value)}
+          disabled={disabled || expired}
           rows={14}
           placeholder="Write your response here (200–300 words)..."
-          className="w-full rounded-lg border border-input bg-card px-3 py-2 text-body-sm leading-6 text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-2 focus:ring-primary/10"
+          className="w-full rounded-lg border border-input bg-card px-3 py-2 text-body-sm leading-6 text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-70"
         />
       </div>
+      {expired && (
+        <p role="status" className="text-body-sm text-destructive">
+          {text.trim()
+            ? "Time is up. Writing has stopped and your essay is being submitted."
+            : "Time is up. Writing has stopped and no answer was entered."}
+        </p>
+      )}
       <Button disabled={disabled || !text.trim()} onClick={() => onSubmit({ text: text.trim() })}>
         {disabled ? "Submitting..." : "Submit essay"}
       </Button>
@@ -363,29 +392,89 @@ export function QuestionPractice({ skill, questionId }: { skill: Skill; question
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<Attempt | null>(null);
+  const [essayText, setEssayText] = useState("");
+  const [timeLeftSec, setTimeLeftSec] = useState<number | null>(null);
+  const [session, setSession] = useState(0);
+  const [timedOut, setTimedOut] = useState(false);
+  const startedAtRef = useRef<number | null>(null);
+  const autoSubmittedRef = useRef(false);
+  const essayTextRef = useRef(essayText);
+  const submitRef = useRef<(answer: { text: string }) => Promise<void>>(async () => {});
+
+  const timeLimitSec = question ? (QUESTION_TIME_LIMITS_SEC[question.type] ?? null) : null;
 
   useEffect(() => {
     let ignore = false;
     getQuestionById(questionId)
-      .then((q) => { if (!ignore) setQuestion(q); })
+      .then((q) => {
+        if (ignore) return;
+        setQuestion(q);
+        autoSubmittedRef.current = false;
+        setTimedOut(false);
+        setTimeLeftSec(QUESTION_TIME_LIMITS_SEC[q.type] ?? null);
+      })
       .catch((err: unknown) => { if (!ignore) setError(getErrorMessage(err)); })
       .finally(() => { if (!ignore) setLoading(false); });
     return () => { ignore = true; };
   }, [questionId]);
 
-  const handleSubmit = async (answer: { optionId?: string; order?: string[]; text?: string }) => {
-    if (!question) return;
-    setSubmitting(true);
-    setSubmitError("");
-    try {
-      const attempt = await submitAnswer({ questionId: question._id, answer });
-      setResult(attempt);
-    } catch (err) {
-      setSubmitError(getErrorMessage(err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  useEffect(() => {
+    essayTextRef.current = essayText;
+  }, [essayText]);
+
+  const handleSubmit = useCallback(
+    async (answer: { optionId?: string; order?: string[]; text?: string }) => {
+      if (!question || submitting || timedOut) return;
+      setSubmitting(true);
+      setSubmitError("");
+      const elapsedSec = startedAtRef.current != null
+        ? Math.min(timeLimitSec ?? Number.MAX_SAFE_INTEGER, Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)))
+        : undefined;
+      try {
+        const attempt = await submitAnswer({
+          questionId: question._id,
+          answer,
+          ...(elapsedSec != null && { timeSpentSec: elapsedSec }),
+        });
+        setResult(attempt);
+      } catch (err) {
+        setSubmitError(getErrorMessage(err));
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [question, submitting, timedOut, timeLimitSec],
+  );
+
+  useEffect(() => {
+    submitRef.current = (answer) => handleSubmit(answer);
+  }, [handleSubmit]);
+
+  useEffect(() => {
+    if (!timeLimitSec || result || timedOut) return;
+    startedAtRef.current = Date.now();
+    const deadline = startedAtRef.current + timeLimitSec * 1000;
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setTimeLeftSec(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        if (autoSubmittedRef.current) return;
+        autoSubmittedRef.current = true;
+        if (question?.type === "ESSAY") {
+          const text = essayTextRef.current.trim();
+          if (text) {
+            void submitRef.current({ text });
+          } else {
+            setTimedOut(true);
+          }
+        } else {
+          setTimedOut(true);
+        }
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [timeLimitSec, result, session, timedOut, question?.type]);
 
   if (loading) return <p role="status">Loading question...</p>;
 
@@ -458,24 +547,85 @@ export function QuestionPractice({ skill, questionId }: { skill: Skill; question
               >
                 More {SKILL_LABELS[skill].toLowerCase()} questions
               </Link>
-              <Button variant="outline" onClick={() => { setResult(null); setSubmitError(""); }}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setResult(null);
+                  setSubmitError("");
+                  setEssayText("");
+                  setTimedOut(false);
+                  setTimeLeftSec(timeLimitSec);
+                  autoSubmittedRef.current = false;
+                  setSession((prev) => prev + 1);
+                }}
+              >
+                Try again
+              </Button>
+            </div>
+          </div>
+        ) : timedOut ? (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <h3 className="text-title-lg text-foreground">Time is up</h3>
+              <p role="alert" className="text-body-sm text-destructive">
+                You did not finish within the time limit. This attempt counts as 0 marks.
+              </p>
+              <div className="flex items-baseline gap-2">
+                <span className="text-headline-lg text-foreground">0</span>
+                <span className="text-body-md text-muted-foreground">marks</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`${ROUTES.PRACTICE}/${skill}`}
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-label-lg font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                More {SKILL_LABELS[skill].toLowerCase()} questions
+              </Link>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSubmitError("");
+                  setEssayText("");
+                  setTimedOut(false);
+                  setTimeLeftSec(timeLimitSec);
+                  autoSubmittedRef.current = false;
+                  setSession((prev) => prev + 1);
+                }}
+              >
                 Try again
               </Button>
             </div>
           </div>
         ) : (
           <>
+            {timeLeftSec !== null && question.type !== "ESSAY" && (
+              <div className={`mb-4 flex items-center justify-between gap-3 rounded-lg border px-4 py-3 ${timeLimitSec !== null && isTimeRunningLow(timeLeftSec, timeLimitSec) ? "border-destructive/30 bg-destructive/5" : "border-emerald-500/30 bg-emerald-500/5"}`}>
+                <span className="text-label-lg font-medium text-foreground">Time remaining</span>
+                <span className={`inline-flex items-center gap-2 text-xl font-bold tabular-nums ${timeLimitSec !== null && isTimeRunningLow(timeLeftSec, timeLimitSec) ? "text-destructive" : "text-emerald-600"}`}>
+                  <Clock size={18} />
+                  {formatCountdown(timeLeftSec)}
+                </span>
+              </div>
+            )}
             {question.type === "MCQ_SINGLE" && (
-              <McqAnswer question={question} disabled={submitting} onSubmit={handleSubmit} />
+              <McqAnswer question={question} disabled={submitting || timedOut} onSubmit={handleSubmit} />
             )}
             {question.type === "REORDER_PARAGRAPHS" && (
-              <ReorderAnswer question={question} disabled={submitting} onSubmit={handleSubmit} />
+              <ReorderAnswer question={question} disabled={submitting || timedOut} onSubmit={handleSubmit} />
             )}
             {question.type === "WRITE_FROM_DICTATION" && (
               <DictationAnswer disabled={submitting} onSubmit={handleSubmit} />
             )}
             {question.type === "ESSAY" && (
-              <EssayAnswer disabled={submitting} onSubmit={handleSubmit} />
+              <EssayAnswer
+                text={essayText}
+                onTextChange={setEssayText}
+                disabled={submitting}
+                timeLeftSec={timeLeftSec}
+                timeLimitSec={timeLimitSec}
+                onSubmit={handleSubmit}
+              />
             )}
             {question.type === "READ_ALOUD" && (
               <ReadAloudAnswer

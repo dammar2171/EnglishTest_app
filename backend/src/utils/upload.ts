@@ -6,6 +6,8 @@ import { ApiError } from "./ApiError";
 export interface UploadedAudio {
   url: string;
   publicId: string;
+  mimeType: string;
+  buffer: Buffer;
 }
 
 const ALLOWED = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav"];
@@ -37,6 +39,9 @@ const sendToCloudinary: RequestHandler = (req, res, next) => {
     return next(new ApiError(400, "Audio file is required"));
   }
 
+  const mimeType = req.file.mimetype.split(";")[0] || "audio/webm";
+  const buffer = req.file.buffer;
+
   const stream = cloudinary.uploader.upload_stream(
     { ...AUDIO_OPTIONS, folder: "pte-prep/recordings" },
     (error, result) => {
@@ -45,13 +50,18 @@ const sendToCloudinary: RequestHandler = (req, res, next) => {
         return next(new ApiError(502, "Audio upload failed"));
       }
 
-      const audio: UploadedAudio = { url: result.secure_url, publicId: result.public_id };
+      const audio: UploadedAudio = {
+        url: result.secure_url,
+        publicId: result.public_id,
+        mimeType,
+        buffer,
+      };
       res.locals.audio = audio;
       next();
     },
   );
 
-  stream.end(req.file.buffer);
+  stream.end(buffer);
 };
 
 export const uploadAudio = [readAudio, sendToCloudinary];

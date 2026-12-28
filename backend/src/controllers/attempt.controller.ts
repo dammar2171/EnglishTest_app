@@ -35,7 +35,7 @@ const submitAudio = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const body = validate(submitAudioSchema, req.body);
-  const data = await attemptService.submitAudio(req.user!.userId, body, audio.url);
+  const data = await attemptService.submitAudio(req.user!.userId, body, audio);
   sendResponse(res, 201, "Recording submitted successfully", data);
 });
 
