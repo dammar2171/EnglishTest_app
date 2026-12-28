@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 export function CtaSection() {
   return (
-    <section id="contact" className="bg-background py-12 md:py-16">
+    <section className="bg-background py-12 md:py-16">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <div className="flex flex-col gap-6 rounded-xl border border-border bg-surface-low p-8 shadow-sm md:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex max-w-prose flex-col gap-2">

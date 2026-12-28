@@ -11,21 +11,24 @@ const highlights = [
 
 export function HeroSection() {
   return (
-    <section className="relative isolate border-b border-border bg-[url('/hero.jpg')] bg-cover bg-top pb-16 sm:pb-24 md:pb-40">
-      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
-      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pt-32 md:px-6 md:pt-40 lg:grid-cols-12">
-        <div className="flex flex-col items-start gap-6 md:items-center md:text-center lg:col-span-12">
-          <h1 className="max-w-[18rem] text-display-lg-mobile text-balance text-white sm:max-w-none md:text-display-lg">
+    <section className="relative isolate overflow-hidden border-b border-border bg-[url('/hero.jpg')] bg-cover bg-center py-20 sm:py-28 md:py-36 lg:py-40">
+      <div
+        className="absolute inset-0 bg-black/65 sm:bg-black/60"
+        aria-hidden="true"
+      />
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 sm:px-6">
+        <div className="flex flex-col items-center gap-5 text-center sm:gap-6 lg:col-span-12">
+          <h1 className="max-w-sm text-balance text-display-lg-mobile text-white sm:max-w-2xl md:text-display-lg">
             Focused English test prep built for target scores
           </h1>
 
-          <p className="max-w-prose text-body-md text-pretty text-white/90 sm:text-body-lg">
+          <p className="max-w-xl text-pretty text-body-md text-white/90 sm:text-body-lg">
             Practice PTE Academic today with timed section drills, instant AI
             scoring across all four skills, and clear feedback—without
             distractions or clutter.
           </p>
 
-          <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <div className="flex w-full max-w-xs flex-col justify-center gap-3 pt-1 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <Button
               nativeButton={false}
               render={<Link href={ROUTES.PREPARATION} />}
@@ -42,11 +45,14 @@ export function HeroSection() {
             </Button>
           </div>
 
-          <div className="flex flex-col gap-3 pt-1 text-white/90 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 pt-1 text-white/90 sm:gap-x-6 sm:gap-y-2">
             {highlights.map((text) => (
-              <div key={text} className="inline-flex items-center gap-1.5">
+              <div
+                key={text}
+                className="inline-flex items-center gap-1.5 text-left"
+              >
                 <CheckCircle2
-                  className="size-4 shrink-0 text-secondary"
+                  className="size-4 shrink-0 text-teal-300"
                   aria-hidden="true"
                 />
                 <span className="text-body-sm">{text}</span>

@@ -7,7 +7,7 @@ import { PreparationCTA } from "@/components/preparation/preparation-cta";
 
 export default function PreparationPage() {
   return (
-    <main className="min-h-screen bg-background pt-28 md:pt-36">
+    <main className="min-h-screen bg-background">
       <PreparationHero />
 
       <SkillGrid />

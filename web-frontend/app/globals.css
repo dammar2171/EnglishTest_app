@@ -244,30 +244,8 @@
     @apply border-border outline-ring/50;
   }
 
-  html {
-    scroll-padding-top: 7rem;
-  }
-
   body {
     @apply bg-background font-sans text-body-md text-foreground antialiased;
-  }
-
-  #how-it-works,
-  #exams,
-  #contact {
-    scroll-margin-top: 7rem;
-  }
-
-  @media (max-width: 767px) {
-    html {
-      scroll-padding-top: 6rem;
-    }
-
-    #how-it-works,
-    #exams,
-    #contact {
-      scroll-margin-top: 6rem;
-    }
   }
 
   button:not(:disabled),
